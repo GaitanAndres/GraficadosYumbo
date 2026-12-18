@@ -137,7 +137,7 @@ async function registrar() {
       </label>
     </div>
 
-    <h3 class="admin-editor__titulo">Productos</h3>
+    <p class="admin-campo__grupo">Productos</p>
     <ul class="admin-venta__lineas">
       <li v-for="(l, i) in lineas" :key="i" class="admin-venta__linea">
         <div class="admin-venta__producto">
@@ -174,8 +174,8 @@ async function registrar() {
         </div>
       </li>
     </ul>
-    <button type="button" class="admin-boton admin-boton--suave admin-boton--agregar" @click="agregarLinea">
-      <Icono nombre="sumar" :tamano="18" /> Otro producto
+    <button type="button" class="admin-boton admin-boton--chico admin-boton--suave admin-venta__agregar" @click="agregarLinea">
+      <Icono nombre="sumar" :tamano="16" /> Otro producto
     </button>
 
     <label class="admin-campo">
@@ -183,7 +183,7 @@ async function registrar() {
       <textarea v-model="venta.notas" rows="2" maxlength="1000"></textarea>
     </label>
 
-    <div class="admin-editor__costo">
+    <div class="admin-venta__total">
       <span>Total</span>
       <strong>{{ pesos(total) }}</strong>
     </div>

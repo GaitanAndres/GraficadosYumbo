@@ -7,6 +7,7 @@ import {
   obtenerPedidos,
 } from '../../controllers/AdminController.js'
 import FormularioVenta from './FormularioVenta.vue'
+import AdminVacio from './AdminVacio.vue'
 import Icono from '../Icono.vue'
 import { fechaHora, pesos } from './formato.js'
 
@@ -14,6 +15,7 @@ const pedidos = ref([])
 const cargando = ref(true)
 const error = ref('')
 const filtro = ref('')
+const hayPedidos = ref(false)
 const registrando = ref(false)
 const aviso = ref('')
 
@@ -27,6 +29,8 @@ async function cargar() {
   }
   error.value = ''
   pedidos.value = r
+  if (!filtro.value) hayPedidos.value = r.length > 0
+  else if (r.length) hayPedidos.value = true
 }
 
 onMounted(cargar)
@@ -34,6 +38,11 @@ onMounted(cargar)
 function filtrar(estado) {
   filtro.value = estado
   cargar()
+}
+
+function abrirVenta() {
+  aviso.value = ''
+  registrando.value = true
 }
 
 async function cambiarEstado(pedido, estado) {
@@ -67,20 +76,18 @@ const filtros = computed(() => [{ valor: '', nombre: 'Todos' }, ...ESTADOS_PEDID
 
 <template>
   <section>
-    <h1 class="admin-titulo">Pedidos y ventas</h1>
-    <p class="admin-texto admin-intro">
-      Aquí llegan los pedidos de la página. Registra también lo que vendes por WhatsApp, TikTok
-      o en persona: así las ventas del mes quedan completas en el resumen.
-    </p>
+    <header class="admin-encabezado admin-encabezado--con-accion">
+      <h1 class="admin-titulo">Pedidos y ventas</h1>
+      <button v-if="!registrando" type="button" class="admin-boton admin-boton--chico" @click="abrirVenta">
+        <Icono nombre="sumar" :tamano="16" /> Registrar venta
+      </button>
+    </header>
 
     <p v-if="aviso" class="admin-exito" role="status">{{ aviso }}</p>
 
     <FormularioVenta v-if="registrando" @registrada="alRegistrar" @cerrar="registrando = false" />
-    <button v-else type="button" class="admin-boton admin-boton--agregar-grande" @click="registrando = true; aviso = ''">
-      <Icono nombre="sumar" :tamano="20" /> Registrar una venta
-    </button>
 
-    <div class="admin-filtros" role="group" aria-label="Filtrar por estado">
+    <div v-if="hayPedidos" class="admin-filtros" role="group" aria-label="Filtrar por estado">
       <button
         v-for="f in filtros"
         :key="f.valor"
@@ -96,20 +103,25 @@ const filtros = computed(() => [{ valor: '', nombre: 'Todos' }, ...ESTADOS_PEDID
 
     <p v-if="cargando && !pedidos.length" class="admin-cargando">Cargando…</p>
     <p v-else-if="error" class="admin-error" role="alert">{{ error }}</p>
-    <p v-else-if="!pedidos.length" class="admin-texto admin-vacio">No hay pedidos {{ filtro ? 'con este estado' : 'todavía' }}.</p>
 
-    <ul v-else class="admin-pedidos">
-      <li
-        v-for="p in pedidos"
-        :key="p.id"
-        class="admin-tarjeta admin-pedido"
-        :class="`admin-pedido--${p.estado}`"
-      >
+    <div v-else-if="!pedidos.length && !filtro && !registrando" class="admin-tarjeta">
+      <AdminVacio
+        icono="bolsa"
+        titulo="Aún no hay pedidos"
+        texto="Los pedidos que hagan tus clientes en la página llegan aquí. También puedes registrar lo que vendas por WhatsApp o en persona."
+        accion="Registrar una venta"
+        @accion="abrirVenta"
+      />
+    </div>
+
+    <p v-else-if="!pedidos.length && filtro" class="admin-texto admin-sin-resultados">No hay pedidos con este estado.</p>
+
+    <ul v-else-if="pedidos.length" class="admin-pedidos">
+      <li v-for="p in pedidos" :key="p.id" class="admin-tarjeta admin-pedido" :class="`admin-pedido--${p.estado}`">
         <header class="admin-pedido__cabecera">
           <div>
-            <p class="admin-pedido__numero">#{{ p.id }} · {{ nombreOrigen(p.origen) }}</p>
             <p class="admin-pedido__cliente">{{ p.cliente_nombre }}</p>
-            <p class="admin-pedido__fecha">{{ fechaHora(p.creado_en) }}</p>
+            <p class="admin-pedido__meta">#{{ p.id }} · {{ nombreOrigen(p.origen) }} · {{ fechaHora(p.creado_en) }}</p>
           </div>
           <strong class="admin-pedido__total">{{ pesos(p.total) }}</strong>
         </header>
@@ -121,7 +133,7 @@ const filtros = computed(() => [{ valor: '', nombre: 'Todos' }, ...ESTADOS_PEDID
           </li>
         </ul>
 
-        <p v-if="p.notas" class="admin-pedido__notas">“{{ p.notas }}”</p>
+        <p v-if="p.notas" class="admin-pedido__notas">{{ p.notas }}</p>
 
         <div class="admin-pedido__pie">
           <label class="admin-pedido__estado">
@@ -135,9 +147,9 @@ const filtros = computed(() => [{ valor: '', nombre: 'Todos' }, ...ESTADOS_PEDID
             :href="enlaceWhatsApp(p.cliente_telefono)"
             target="_blank"
             rel="noopener"
-            class="admin-boton admin-boton--whatsapp"
+            class="admin-boton admin-boton--chico admin-boton--whatsapp"
           >
-            <Icono nombre="mensaje" :tamano="18" /> {{ p.cliente_telefono }}
+            <Icono nombre="mensaje" :tamano="16" /> WhatsApp
           </a>
           <span v-else-if="p.cliente_telefono" class="admin-pedido__telefono">{{ p.cliente_telefono }}</span>
         </div>

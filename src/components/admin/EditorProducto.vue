@@ -42,18 +42,27 @@ onMounted(async () => {
 const insumoPorId = computed(() => new Map(props.insumos.map((i) => [i.id, i])))
 
 const costoLinea = (l) => (Number(l.cantidad) || 0) * Number(insumoPorId.value.get(l.insumo_id)?.costo_unitario || 0)
-const materiales = computed(() => lineas.value.reduce((t, l) => t + costoLinea(l), 0))
-const costoTotal = computed(
-  () => Math.round(materiales.value) + (numeroDe(formulario.costo_mano_obra) || 0) + props.costoIndirecto
-)
+const materiales = computed(() => Math.round(lineas.value.reduce((t, l) => t + costoLinea(l), 0)))
+const manoObra = computed(() => numeroDe(formulario.costo_mano_obra) || 0)
+const costoTotal = computed(() => materiales.value + manoObra.value + props.costoIndirecto)
+
+// Sin insumos ni mano de obra el costo no es real: no se muestran ganancias ni sugeridos
+const costeado = computed(() => materiales.value > 0 || manoObra.value > 0)
 
 const PRECIOS = [
   { campo: 'precio_conocido', nombre: 'Persona conocida', margen: 'conocido', opcional: true },
-  { campo: 'precio', nombre: 'Cliente nuevo', margen: 'nuevo', opcional: false, ayuda: 'Es el precio que se ve en el catálogo.' },
-  { campo: 'precio_mayor', nombre: 'Por mayor (6 o más)', margen: 'mayor', opcional: true, ayuda: 'También se ve en el catálogo.' },
+  { campo: 'precio', nombre: 'Cliente nuevo', margen: 'nuevo', opcional: false, nota: 'Se ve en el catálogo' },
+  { campo: 'precio_mayor', nombre: 'Por mayor (6 o más)', margen: 'mayor', opcional: true, nota: 'Se ve en el catálogo' },
 ]
 
 const sugerido = (p) => precioSugerido(costoTotal.value, props.margenes[p.margen])
+
+function ganancia(p) {
+  const precio = numeroDe(formulario[p.campo])
+  if (!costeado.value || precio == null) return null
+  const valor = precio - costoTotal.value
+  return { valor, porcentaje: precio ? Math.round((valor / precio) * 100) : 0 }
+}
 
 function usarSugeridos() {
   for (const p of PRECIOS) formulario[p.campo] = sugerido(p)
@@ -63,10 +72,6 @@ function agregarLinea() {
   const usados = new Set(lineas.value.map((l) => l.insumo_id))
   const libre = props.insumos.find((i) => !usados.has(i.id))
   if (libre) lineas.value.push({ insumo_id: libre.id, cantidad: 1 })
-}
-
-function quitarLinea(indice) {
-  lineas.value.splice(indice, 1)
 }
 
 const disponiblesPara = (linea) =>
@@ -85,7 +90,7 @@ async function guardar() {
     precio: numeroDe(formulario.precio),
     precio_conocido: numeroDe(formulario.precio_conocido),
     precio_mayor: numeroDe(formulario.precio_mayor),
-    costo_mano_obra: numeroDe(formulario.costo_mano_obra) || 0,
+    costo_mano_obra: manoObra.value,
     activo: formulario.activo,
   })
 
@@ -104,103 +109,125 @@ async function guardar() {
 
 <template>
   <form class="admin-editor admin-formulario" @submit.prevent="guardar">
-    <h4 class="admin-editor__titulo">Insumos que gasta una unidad</h4>
+    <!-- 1. Costo -->
+    <div class="admin-editor__costo">
+      <div>
+        <span class="admin-editor__etiqueta">Cuesta hacerlo</span>
+        <strong>{{ costeado ? pesos(costoTotal) : '—' }}</strong>
+      </div>
+      <span class="admin-editor__desglose">
+        Insumos {{ pesos(materiales) }} · Mano de obra {{ pesos(manoObra) }} · Gastos fijos {{ pesos(costoIndirecto) }}
+      </span>
+    </div>
 
-    <p v-if="cargandoReceta" class="admin-cargando">Cargando…</p>
-    <template v-else>
-      <p v-if="!insumos.length" class="admin-aviso admin-aviso--compacto">
-        Primero registra tus insumos en
-        <button type="button" class="admin-enlace-texto" @click="emit('ir', 'insumos')">Insumos</button>.
+    <!-- 2. Insumos que usa -->
+    <fieldset class="admin-editor__bloque">
+      <legend class="admin-editor__titulo">Insumos que usa una unidad</legend>
+
+      <p v-if="cargandoReceta" class="admin-cargando">Cargando…</p>
+
+      <p v-else-if="!insumos.length" class="admin-nota">
+        <span>Aún no tienes insumos registrados.</span>
+        <button type="button" class="admin-enlace-texto" @click="emit('ir', 'insumos')">Ir a Insumos</button>
       </p>
 
-      <ul v-else class="admin-receta">
-        <li v-for="(linea, i) in lineas" :key="i" class="admin-receta__linea">
-          <select v-model="linea.insumo_id" :aria-label="`Insumo ${i + 1}`">
-            <option v-for="ins in disponiblesPara(linea)" :key="ins.id" :value="ins.id">{{ ins.nombre }}</option>
-          </select>
-          <span class="admin-campo__sufijo admin-receta__cantidad">
-            <input
-              v-model="linea.cantidad"
-              type="number"
-              min="0.0001"
-              step="any"
-              inputmode="decimal"
-              :aria-label="`Cantidad de ${insumoPorId.get(linea.insumo_id)?.nombre}`"
-              required
-            />
-            <em>{{ insumoPorId.get(linea.insumo_id)?.unidad }}</em>
-          </span>
-          <span class="admin-receta__costo">{{ pesos(costoLinea(linea)) }}</span>
-          <button type="button" class="admin-icono-boton" :aria-label="`Quitar ${insumoPorId.get(linea.insumo_id)?.nombre}`" @click="quitarLinea(i)">
-            <Icono nombre="cerrar" :tamano="18" />
-          </button>
-        </li>
-      </ul>
+      <template v-else>
+        <ul v-if="lineas.length" class="admin-receta">
+          <li v-for="(linea, i) in lineas" :key="i" class="admin-receta__linea">
+            <select v-model="linea.insumo_id" :aria-label="`Insumo ${i + 1}`">
+              <option v-for="ins in disponiblesPara(linea)" :key="ins.id" :value="ins.id">{{ ins.nombre }}</option>
+            </select>
+            <span class="admin-campo__sufijo admin-receta__cantidad">
+              <input
+                v-model="linea.cantidad"
+                type="number"
+                min="0.0001"
+                step="any"
+                inputmode="decimal"
+                :aria-label="`Cantidad de ${insumoPorId.get(linea.insumo_id)?.nombre}`"
+                required
+              />
+              <em>{{ insumoPorId.get(linea.insumo_id)?.unidad }}</em>
+            </span>
+            <span class="admin-receta__costo">{{ pesos(costoLinea(linea)) }}</span>
+            <button
+              type="button"
+              class="admin-icono-boton"
+              :aria-label="`Quitar ${insumoPorId.get(linea.insumo_id)?.nombre}`"
+              @click="lineas.splice(i, 1)"
+            >
+              <Icono nombre="cerrar" :tamano="18" />
+            </button>
+          </li>
+        </ul>
 
-      <button
-        v-if="insumos.length && lineas.length < insumos.length"
-        type="button"
-        class="admin-boton admin-boton--suave admin-boton--agregar"
-        @click="agregarLinea"
-      >
-        <Icono nombre="sumar" :tamano="18" /> Agregar insumo
-      </button>
-      <small class="admin-ayuda">Ej.: un mug gasta 1 taza blanca y 1 hoja de papel de sublimación.</small>
-    </template>
+        <button
+          v-if="lineas.length < insumos.length"
+          type="button"
+          class="admin-boton admin-boton--chico admin-boton--suave admin-editor__agregar"
+          @click="agregarLinea"
+        >
+          <Icono nombre="sumar" :tamano="16" /> {{ lineas.length ? 'Agregar otro insumo' : 'Agregar insumo' }}
+        </button>
+      </template>
+    </fieldset>
 
+    <!-- 3. Mano de obra -->
     <label class="admin-campo">
       <span>Mano de obra por unidad</span>
       <span class="admin-campo__prefijo">
         <em>$</em>
-        <input v-model="formulario.costo_mano_obra" type="number" min="0" step="1" inputmode="numeric" />
+        <input v-model="formulario.costo_mano_obra" type="number" min="0" step="1" inputmode="numeric" placeholder="0" />
       </span>
-      <small>Lo que vale tu tiempo para hacer una (diseño, impresión, planchado). Ej.: si tu hora vale $10.000 y haces 5 por hora, son $2.000.</small>
+      <small>Lo que vale tu tiempo para hacer una unidad.</small>
     </label>
 
-    <div class="admin-editor__costo">
-      <span>Costo con estos datos</span>
-      <strong>{{ pesos(costoTotal) }}</strong>
-    </div>
+    <!-- 4. Precios -->
+    <fieldset class="admin-editor__bloque">
+      <legend class="admin-editor__titulo">Precios</legend>
 
-    <h4 class="admin-editor__titulo">Precios</h4>
-    <div v-for="p in PRECIOS" :key="p.campo" class="admin-campo">
-      <label :for="`precio-${producto.producto_id}-${p.campo}`">
-        {{ p.nombre }}<em v-if="p.opcional"> (opcional)</em>
-      </label>
-      <div class="admin-precio-editable">
-        <span class="admin-campo__prefijo">
-          <em>$</em>
-          <input
-            :id="`precio-${producto.producto_id}-${p.campo}`"
-            v-model="formulario[p.campo]"
-            type="number"
-            min="1"
-            step="1"
-            inputmode="numeric"
-            :required="!p.opcional"
-          />
-        </span>
-        <button
-          type="button"
-          class="admin-sugerido"
-          :disabled="!sugerido(p)"
-          @click="formulario[p.campo] = sugerido(p)"
-        >
-          Usar {{ pesos(sugerido(p)) }}
-        </button>
+      <div v-for="p in PRECIOS" :key="p.campo" class="admin-precio">
+        <label :for="`precio-${producto.producto_id}-${p.campo}`" class="admin-precio__nombre">
+          {{ p.nombre }}<em v-if="p.opcional"> (opcional)</em>
+        </label>
+        <div class="admin-precio__entrada">
+          <span class="admin-campo__prefijo">
+            <em>$</em>
+            <input
+              :id="`precio-${producto.producto_id}-${p.campo}`"
+              v-model="formulario[p.campo]"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              :required="!p.opcional"
+            />
+          </span>
+          <button
+            v-if="costeado"
+            type="button"
+            class="admin-sugerido"
+            :title="`Precio sugerido para ${p.nombre.toLowerCase()}`"
+            @click="formulario[p.campo] = sugerido(p)"
+          >
+            Sugerido {{ pesos(sugerido(p)) }}
+          </button>
+        </div>
+        <small v-if="ganancia(p)" class="admin-precio__resultado" :class="{ 'admin-precio__resultado--perdida': ganancia(p).valor < 0 }">
+          <template v-if="ganancia(p).valor < 0">Pierdes {{ pesos(-ganancia(p).valor) }} por unidad</template>
+          <template v-else>Te quedan {{ pesos(ganancia(p).valor) }} ({{ ganancia(p).porcentaje }} %)</template>
+        </small>
+        <small v-else-if="p.nota" class="admin-precio__resultado admin-precio__resultado--nota">{{ p.nota }}</small>
       </div>
-      <small v-if="numeroDe(formulario[p.campo]) != null && numeroDe(formulario[p.campo]) < costoTotal" class="admin-error-texto">
-        Con este precio pierdes {{ pesos(costoTotal - numeroDe(formulario[p.campo])) }} por unidad.
-      </small>
-      <small v-else-if="p.ayuda">{{ p.ayuda }}</small>
-    </div>
-    <button type="button" class="admin-enlace-texto admin-editor__todos" @click="usarSugeridos">
-      Usar los tres precios sugeridos
-    </button>
+
+      <button v-if="costeado" type="button" class="admin-enlace-texto admin-editor__todos" @click="usarSugeridos">
+        Usar los tres precios sugeridos
+      </button>
+    </fieldset>
 
     <label class="admin-check">
       <input v-model="formulario.activo" type="checkbox" />
-      <span>Mostrar este producto en el catálogo</span>
+      <span>Mostrar en el catálogo</span>
     </label>
 
     <p v-if="error" class="admin-error" role="alert">{{ error }}</p>

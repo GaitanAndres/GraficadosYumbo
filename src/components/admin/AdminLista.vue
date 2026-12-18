@@ -2,30 +2,29 @@
 /**
  * Lista editable para insumos, gastos fijos y máquinas.
  *  campos: [{ campo, etiqueta, tipo: 'texto'|'numero'|'pesos'|'opcion'|'fecha'|'si_no',
- *             opciones?, ayuda?, opcional?, paso?, sufijo? }]
+ *             opciones?, ayuda?, ejemplo?, opcional?, paso?, sufijo? }]
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { actualizar, borrar, crear, listar } from '../../controllers/AdminController.js'
 import Icono from '../Icono.vue'
 import AdminCampos from './AdminCampos.vue'
+import AdminVacio from './AdminVacio.vue'
 
 const props = defineProps({
   lista: { type: String, required: true },
-  titulo: { type: String, required: true },
-  descripcion: { type: String, default: '' },
+  titulo: { type: String, default: '' },
   campos: { type: Array, required: true },
   principal: { type: String, required: true },
-  // (fila) => texto pequeño bajo el nombre
+  // (fila, textoOpcion) => texto pequeño bajo el nombre
   detalle: { type: Function, default: () => '' },
   // (fila) => { valor, etiqueta } a la derecha de cada fila
   monto: { type: Function, default: null },
-  // (filas) => texto del total, o '' para no mostrarlo
+  // (filas) => texto del total
   total: { type: Function, default: null },
   textoAgregar: { type: String, default: 'Agregar' },
-  vacio: { type: String, default: 'Todavía no hay nada registrado.' },
+  // { icono, titulo, texto } cuando no hay nada registrado
+  vacio: { type: Object, required: true },
 })
-
-const emit = defineEmits(['cambio'])
 
 const filas = ref([])
 const cargando = ref(true)
@@ -50,6 +49,7 @@ async function cargar() {
 
 onMounted(cargar)
 
+// Los que no se cuentan van al final
 const ordenadas = computed(() =>
   [...filas.value].sort((a, b) => Number(b.activo !== false) - Number(a.activo !== false))
 )
@@ -99,74 +99,72 @@ async function guardar() {
   if (editando.value === 'nuevo') filas.value.push(r)
   else filas.value = filas.value.map((f) => (f.id === r.id ? r : f))
   editando.value = null
-  emit('cambio')
 }
 
 async function eliminar(fila) {
   if (!window.confirm(`¿Borrar "${fila[props.principal]}"? Esta acción no se puede deshacer.`)) return
   const r = await borrar(props.lista, fila.id)
   if (typeof r === 'string') {
-    error.value = r.replace(/^Error:\s*/, '')
+    errorFormulario.value = r.replace(/^Error:\s*/, '')
     return
   }
   filas.value = filas.value.filter((f) => f.id !== fila.id)
   editando.value = null
-  emit('cambio')
 }
 
 const textoOpcion = (campo, valor) => campo.opciones?.find((o) => o.valor === valor)?.nombre || valor
 </script>
 
 <template>
-  <section class="admin-tarjeta">
-    <div class="admin-lista__cabecera">
-      <div>
-        <h2 class="admin-subtitulo">{{ titulo }}</h2>
-        <p v-if="descripcion" class="admin-texto">{{ descripcion }}</p>
-      </div>
-    </div>
-
-    <p v-if="total && filas.length" class="admin-total">{{ total(filas) }}</p>
+  <section class="admin-tarjeta admin-lista">
+    <header v-if="titulo || (filas.length && editando !== 'nuevo')" class="admin-lista__cabecera">
+      <h2 v-if="titulo" class="admin-subtitulo">{{ titulo }}</h2>
+      <button
+        v-if="filas.length && editando !== 'nuevo'"
+        type="button"
+        class="admin-boton admin-boton--chico admin-boton--suave"
+        @click="abrir(null)"
+      >
+        <Icono nombre="sumar" :tamano="16" /> Agregar
+      </button>
+    </header>
 
     <p v-if="cargando" class="admin-cargando">Cargando…</p>
     <p v-else-if="error" class="admin-error" role="alert">{{ error }}</p>
 
     <template v-else>
-      <button
-        v-if="editando !== 'nuevo'"
-        type="button"
-        class="admin-boton admin-boton--suave admin-boton--agregar"
-        @click="abrir(null)"
-      >
-        <Icono nombre="sumar" :tamano="18" /> {{ textoAgregar }}
-      </button>
+      <form v-if="editando === 'nuevo'" class="admin-formulario admin-fila--editando" @submit.prevent="guardar">
+        <p class="admin-fila__titulo">{{ textoAgregar }}</p>
+        <AdminCampos :campos="campos" :formulario="formulario" />
+        <p v-if="errorFormulario" class="admin-error" role="alert">{{ errorFormulario }}</p>
+        <div class="admin-botones">
+          <button type="button" class="admin-boton admin-boton--suave" @click="cerrar">Cancelar</button>
+          <button type="submit" class="admin-boton" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
+        </div>
+      </form>
 
-      <ul class="admin-filas">
-        <li v-if="editando === 'nuevo'" class="admin-fila admin-fila--editando">
-          <form class="admin-formulario" @submit.prevent="guardar">
-            <p class="admin-fila__titulo">{{ textoAgregar }}</p>
-            <AdminCampos :campos="campos" :formulario="formulario" />
-            <p v-if="errorFormulario" class="admin-error" role="alert">{{ errorFormulario }}</p>
-            <div class="admin-botones">
-              <button type="button" class="admin-boton admin-boton--suave" @click="cerrar">Cancelar</button>
-              <button type="submit" class="admin-boton" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
-            </div>
-          </form>
-        </li>
+      <AdminVacio
+        v-else-if="!filas.length"
+        :icono="vacio.icono"
+        :titulo="vacio.titulo"
+        :texto="vacio.texto"
+        :accion="textoAgregar"
+        @accion="abrir(null)"
+      />
 
+      <ul v-if="filas.length" class="admin-filas">
         <li
           v-for="fila in ordenadas"
           :key="fila.id"
           class="admin-fila"
-          :class="{ 'admin-fila--inactiva': fila.activo === false, 'admin-fila--editando': editando === fila.id }"
+          :class="{ 'admin-fila--inactiva': fila.activo === false }"
         >
-          <form v-if="editando === fila.id" class="admin-formulario" @submit.prevent="guardar">
-            <p class="admin-fila__titulo">Editar</p>
+          <form v-if="editando === fila.id" class="admin-formulario admin-fila--editando" @submit.prevent="guardar">
             <AdminCampos :campos="campos" :formulario="formulario" />
             <p v-if="errorFormulario" class="admin-error" role="alert">{{ errorFormulario }}</p>
             <div class="admin-botones">
               <button type="button" class="admin-boton admin-boton--peligro" @click="eliminar(fila)">
-                <Icono nombre="basura" :tamano="18" /> Borrar
+                <Icono nombre="basura" :tamano="16" /> Borrar
               </button>
               <button type="button" class="admin-boton admin-boton--suave" @click="cerrar">Cancelar</button>
               <button type="submit" class="admin-boton" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
@@ -179,18 +177,18 @@ const textoOpcion = (campo, valor) => campo.opciones?.find((o) => o.valor === va
                 {{ fila[principal] }}
                 <span v-if="fila.activo === false" class="admin-etiqueta">No se cuenta</span>
               </span>
-              <span class="admin-fila__detalle">{{ detalle(fila, textoOpcion) }}</span>
+              <span v-if="detalle(fila, textoOpcion)" class="admin-fila__detalle">{{ detalle(fila, textoOpcion) }}</span>
             </span>
             <span v-if="monto" class="admin-fila__monto">
               <strong>{{ monto(fila).valor }}</strong>
               <small>{{ monto(fila).etiqueta }}</small>
             </span>
-            <Icono nombre="lapiz" :tamano="18" class="admin-fila__icono" />
+            <Icono nombre="chevron-derecha" :tamano="18" class="admin-fila__icono" />
           </button>
         </li>
       </ul>
 
-      <p v-if="!filas.length && editando !== 'nuevo'" class="admin-texto admin-vacio">{{ vacio }}</p>
+      <p v-if="total && filas.length" class="admin-total">{{ total(filas) }}</p>
     </template>
   </section>
 </template>

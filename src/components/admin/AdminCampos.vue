@@ -29,6 +29,7 @@ defineProps({
           :step="c.paso || 'any'"
           inputmode="decimal"
           :required="!c.opcional"
+          :placeholder="c.ejemplo"
         />
       </span>
 
@@ -40,6 +41,7 @@ defineProps({
           :step="c.paso || 'any'"
           inputmode="decimal"
           :required="!c.opcional"
+          :placeholder="c.ejemplo"
         />
         <em v-if="c.sufijo">{{ c.sufijo }}</em>
       </span>
@@ -52,6 +54,7 @@ defineProps({
         type="text"
         :maxlength="c.maximo || 120"
         :required="!c.opcional"
+        :placeholder="c.ejemplo"
         :list="c.sugerencias ? `sugerencias-${c.campo}` : undefined"
       />
       <datalist v-if="c.sugerencias" :id="`sugerencias-${c.campo}`">
