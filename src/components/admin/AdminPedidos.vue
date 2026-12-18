@@ -1,0 +1,148 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import {
+  ESTADOS_PEDIDO,
+  ORIGENES,
+  cambiarEstadoPedido,
+  obtenerPedidos,
+} from '../../controllers/AdminController.js'
+import FormularioVenta from './FormularioVenta.vue'
+import Icono from '../Icono.vue'
+import { fechaHora, pesos } from './formato.js'
+
+const pedidos = ref([])
+const cargando = ref(true)
+const error = ref('')
+const filtro = ref('')
+const registrando = ref(false)
+const aviso = ref('')
+
+async function cargar() {
+  cargando.value = true
+  const r = await obtenerPedidos(filtro.value)
+  cargando.value = false
+  if (typeof r === 'string') {
+    error.value = r.replace(/^Error:\s*/, '')
+    return
+  }
+  error.value = ''
+  pedidos.value = r
+}
+
+onMounted(cargar)
+
+function filtrar(estado) {
+  filtro.value = estado
+  cargar()
+}
+
+async function cambiarEstado(pedido, estado) {
+  const anterior = pedido.estado
+  pedido.estado = estado
+  const r = await cambiarEstadoPedido(pedido.id, estado)
+  if (typeof r === 'string') {
+    pedido.estado = anterior
+    error.value = r.replace(/^Error:\s*/, '')
+  }
+}
+
+function alRegistrar(resultado) {
+  registrando.value = false
+  aviso.value = `Venta #${resultado.pedido_id} registrada por ${pesos(resultado.total)}.`
+  cargar()
+}
+
+const nombreOrigen = (valor) => ORIGENES.find((o) => o.valor === valor)?.nombre || 'Página web'
+
+// Enlace para escribirle al cliente por WhatsApp (números de Colombia de 10 dígitos)
+function enlaceWhatsApp(telefono) {
+  const digitos = (telefono || '').replace(/\D/g, '')
+  if (digitos.length === 10) return `https://wa.me/57${digitos}`
+  if (digitos.length === 12 && digitos.startsWith('57')) return `https://wa.me/${digitos}`
+  return null
+}
+
+const filtros = computed(() => [{ valor: '', nombre: 'Todos' }, ...ESTADOS_PEDIDO])
+</script>
+
+<template>
+  <section>
+    <h1 class="admin-titulo">Pedidos y ventas</h1>
+    <p class="admin-texto admin-intro">
+      Aquí llegan los pedidos de la página. Registra también lo que vendes por WhatsApp, TikTok
+      o en persona: así las ventas del mes quedan completas en el resumen.
+    </p>
+
+    <p v-if="aviso" class="admin-exito" role="status">{{ aviso }}</p>
+
+    <FormularioVenta v-if="registrando" @registrada="alRegistrar" @cerrar="registrando = false" />
+    <button v-else type="button" class="admin-boton admin-boton--agregar-grande" @click="registrando = true; aviso = ''">
+      <Icono nombre="sumar" :tamano="20" /> Registrar una venta
+    </button>
+
+    <div class="admin-filtros" role="group" aria-label="Filtrar por estado">
+      <button
+        v-for="f in filtros"
+        :key="f.valor"
+        type="button"
+        class="admin-filtro"
+        :class="{ 'admin-filtro--activo': filtro === f.valor }"
+        :aria-pressed="filtro === f.valor"
+        @click="filtrar(f.valor)"
+      >
+        {{ f.nombre }}
+      </button>
+    </div>
+
+    <p v-if="cargando && !pedidos.length" class="admin-cargando">Cargando…</p>
+    <p v-else-if="error" class="admin-error" role="alert">{{ error }}</p>
+    <p v-else-if="!pedidos.length" class="admin-texto admin-vacio">No hay pedidos {{ filtro ? 'con este estado' : 'todavía' }}.</p>
+
+    <ul v-else class="admin-pedidos">
+      <li
+        v-for="p in pedidos"
+        :key="p.id"
+        class="admin-tarjeta admin-pedido"
+        :class="`admin-pedido--${p.estado}`"
+      >
+        <header class="admin-pedido__cabecera">
+          <div>
+            <p class="admin-pedido__numero">#{{ p.id }} · {{ nombreOrigen(p.origen) }}</p>
+            <p class="admin-pedido__cliente">{{ p.cliente_nombre }}</p>
+            <p class="admin-pedido__fecha">{{ fechaHora(p.creado_en) }}</p>
+          </div>
+          <strong class="admin-pedido__total">{{ pesos(p.total) }}</strong>
+        </header>
+
+        <ul class="admin-pedido__items">
+          <li v-for="(item, i) in p.items" :key="i">
+            <span>{{ item.cantidad }} × {{ item.nombre }}</span>
+            <span>{{ pesos(item.subtotal) }}</span>
+          </li>
+        </ul>
+
+        <p v-if="p.notas" class="admin-pedido__notas">“{{ p.notas }}”</p>
+
+        <div class="admin-pedido__pie">
+          <label class="admin-pedido__estado">
+            <span class="sr-only">Estado del pedido #{{ p.id }}</span>
+            <select :value="p.estado" @change="cambiarEstado(p, $event.target.value)">
+              <option v-for="e in ESTADOS_PEDIDO" :key="e.valor" :value="e.valor">{{ e.nombre }}</option>
+            </select>
+          </label>
+          <a
+            v-if="enlaceWhatsApp(p.cliente_telefono)"
+            :href="enlaceWhatsApp(p.cliente_telefono)"
+            target="_blank"
+            rel="noopener"
+            class="admin-boton admin-boton--whatsapp"
+          >
+            <Icono nombre="mensaje" :tamano="18" /> {{ p.cliente_telefono }}
+          </a>
+          <span v-else-if="p.cliente_telefono" class="admin-pedido__telefono">{{ p.cliente_telefono }}</span>
+        </div>
+      </li>
+    </ul>
+    <p v-if="pedidos.length === 100" class="admin-ayuda">Se muestran los 100 más recientes.</p>
+  </section>
+</template>

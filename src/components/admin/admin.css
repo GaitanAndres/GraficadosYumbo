@@ -1,0 +1,1177 @@
+/* ==========================================================================
+   Administración — se carga solo al abrir #/admin
+   Pensada para el celular; en pantallas grandes el contenido se centra.
+   ========================================================================== */
+
+.admin {
+  --admin-ancho: 760px;
+  --admin-radio: 16px;
+  --admin-rojo: #c62828;
+  --admin-rojo-claro: #fdecec;
+  --admin-verde: #1b7f3b;
+  --admin-verde-claro: #e7f6ec;
+  min-height: 100svh;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+/* ---------- Cabecera y pestañas ---------- */
+
+.admin-cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--noche);
+  color: #fff;
+  box-shadow: 0 2px 12px rgb(11 20 36 / 0.25);
+}
+
+.admin-cabecera__interior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--admin-ancho);
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+
+.admin-cabecera__marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-cabecera__marca svg {
+  flex: none;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.admin-cabecera__nombre {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.admin-cabecera__rol {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--amarillo);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.admin-cabecera__acciones {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+
+.admin-enlace {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-sobre-noche);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-enlace:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.admin-pestanas {
+  display: flex;
+  gap: 6px;
+  max-width: var(--admin-ancho);
+  margin: 0 auto;
+  padding: 0 16px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.admin-pestanas::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-pestana {
+  flex: none;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--texto-sobre-noche);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.admin-pestana:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.admin-pestana--activa,
+.admin-pestana--activa:hover {
+  background: #fff;
+  color: var(--noche);
+}
+
+/* ---------- Contenido ---------- */
+
+.admin-contenido {
+  max-width: var(--admin-ancho);
+  margin: 0 auto;
+  padding: 20px 16px calc(48px + env(safe-area-inset-bottom));
+}
+
+.admin-titulo {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.admin-subtitulo {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.admin-texto {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+.admin-intro {
+  margin-bottom: 16px;
+}
+
+.admin-ayuda {
+  display: block;
+  color: var(--texto-tenue);
+  font-size: 0.75rem;
+}
+
+.admin-cargando {
+  margin: 16px 0;
+  color: var(--texto-tenue);
+  font-size: 0.875rem;
+}
+
+.admin-vacio {
+  padding: 12px 0;
+  text-align: center;
+}
+
+.admin-tarjeta {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: var(--admin-radio);
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(11 20 36 / 0.06), 0 0 0 1px var(--borde);
+}
+
+.admin-aviso,
+.admin-alerta,
+.admin-error,
+.admin-exito {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.admin-aviso {
+  background: var(--amarillo-claro);
+  color: #5c4b00;
+}
+
+.admin-aviso--compacto {
+  margin: 8px 0;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+}
+
+.admin-alerta,
+.admin-error {
+  background: var(--admin-rojo-claro);
+  color: var(--admin-rojo);
+}
+
+.admin-error .admin-boton {
+  margin-top: 10px;
+}
+
+.admin-exito {
+  background: var(--admin-verde-claro);
+  color: var(--admin-verde);
+  font-weight: 600;
+}
+
+.admin-error-texto {
+  color: var(--admin-rojo) !important;
+  font-weight: 600;
+}
+
+.admin-enlace-texto {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.admin-etiqueta {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gris-claro);
+  color: var(--texto-suave);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* ---------- Formularios ---------- */
+
+.admin-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.admin-campo em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--texto-tenue);
+}
+
+.admin-campo small {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+  line-height: 1.4;
+}
+
+.admin input[type='text'],
+.admin input[type='email'],
+.admin input[type='password'],
+.admin input[type='number'],
+.admin input[type='tel'],
+.admin input[type='date'],
+.admin select,
+.admin textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--borde);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--texto);
+  /* 16px evita que el iPhone haga zoom al escribir */
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.admin textarea {
+  resize: vertical;
+}
+
+.admin input:focus,
+.admin select:focus,
+.admin textarea:focus {
+  outline: none;
+  border-color: var(--azul-vivo);
+  box-shadow: 0 0 0 3px rgb(10 125 208 / 0.15);
+}
+
+.admin-campo__prefijo,
+.admin-campo__sufijo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.admin-campo__prefijo em,
+.admin-campo__sufijo em {
+  position: absolute;
+  color: var(--texto-tenue);
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+.admin-campo__prefijo em {
+  left: 12px;
+}
+
+.admin-campo__prefijo input {
+  padding-left: 26px !important;
+}
+
+.admin-campo__sufijo em {
+  right: 12px;
+}
+
+.admin-campo__sufijo input {
+  padding-right: 64px !important;
+}
+
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.admin-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--azul);
+}
+
+.admin-campos-2,
+.admin-campos-3 {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 520px) {
+  .admin-campos-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-campos-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Botones ---------- */
+
+.admin-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--azul);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-boton:hover {
+  filter: brightness(1.08);
+}
+
+.admin-boton:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.admin-boton--suave {
+  background: var(--azul-claro);
+  color: var(--azul);
+}
+
+.admin-boton--peligro {
+  background: var(--admin-rojo-claro);
+  color: var(--admin-rojo);
+  margin-right: auto;
+}
+
+.admin-boton--whatsapp {
+  min-height: 40px;
+  padding: 8px 12px;
+  background: var(--verde-whatsapp);
+  font-size: 0.8125rem;
+}
+
+.admin-boton--agregar {
+  width: 100%;
+  border: 1.5px dashed rgb(8 104 176 / 0.35);
+}
+
+.admin-boton--agregar-grande {
+  width: 100%;
+  min-height: 54px;
+  margin-bottom: 16px;
+  background: var(--magenta);
+  font-size: 1rem;
+}
+
+.admin-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-icono-boton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-tenue);
+  cursor: pointer;
+}
+
+.admin-icono-boton:hover {
+  background: var(--admin-rojo-claro);
+  color: var(--admin-rojo);
+}
+
+/* ---------- Inicio de sesión ---------- */
+
+.admin-login {
+  max-width: 420px;
+  margin: 24px auto 0;
+}
+
+.admin-login .admin-texto {
+  margin-bottom: 18px;
+}
+
+.admin-login .admin-boton {
+  width: 100%;
+}
+
+/* ---------- Resumen ---------- */
+
+.admin-cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.admin-cifra {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--admin-radio);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--borde);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.admin-cifra::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--color-cifra, var(--noche));
+}
+
+.admin-cifra--azul {
+  --color-cifra: var(--azul-vivo);
+  grid-column: 1 / -1;
+}
+
+.admin-cifra--magenta {
+  --color-cifra: var(--magenta);
+  grid-column: 1 / -1;
+}
+
+.admin-cifra--amarillo {
+  --color-cifra: var(--amarillo);
+}
+
+.admin-cifra--boton {
+  cursor: pointer;
+}
+
+.admin-cifra--boton:hover {
+  box-shadow: 0 0 0 2px var(--azul-vivo);
+}
+
+.admin-cifra__etiqueta {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.admin-cifra__valor {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-cifra--azul .admin-cifra__valor {
+  font-size: 1.875rem;
+  color: var(--azul);
+}
+
+.admin-cifra__detalle {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+  line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+  .admin-cifras {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .admin-cifra--azul,
+  .admin-cifra--magenta {
+    grid-column: span 2;
+  }
+
+  .admin-cifra--amarillo,
+  .admin-cifra--boton {
+    grid-column: span 2;
+  }
+}
+
+.admin-barra {
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--gris-claro);
+}
+
+.admin-barra span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: inherit;
+  background: var(--azul-vivo);
+}
+
+.admin-barra--fina {
+  height: 6px;
+  margin-top: 6px;
+}
+
+.admin-meses,
+.admin-ranking,
+.admin-filas,
+.admin-pedidos,
+.admin-receta,
+.admin-venta__lineas,
+.admin-pedido__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-mes {
+  padding: 10px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.admin-mes:first-child {
+  border-top: 0;
+}
+
+.admin-mes__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-mes__nombre {
+  font-weight: 600;
+}
+
+.admin-mes__detalle {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+}
+
+.admin-ranking {
+  counter-reset: ranking;
+}
+
+.admin-ranking li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--linea);
+  font-size: 0.875rem;
+  counter-increment: ranking;
+}
+
+.admin-ranking li:first-child {
+  border-top: 0;
+}
+
+.admin-ranking li::before {
+  content: counter(ranking);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--magenta-claro);
+  color: var(--magenta);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-ranking__valor {
+  margin-left: auto;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Listas editables ---------- */
+
+.admin-total {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--superficie);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.admin-tarjeta > .admin-boton--agregar {
+  margin: 12px 0 4px;
+}
+
+.admin-fila {
+  border-top: 1px solid var(--linea);
+}
+
+.admin-fila:first-child {
+  border-top: 0;
+}
+
+.admin-fila--editando {
+  margin: 8px -8px;
+  padding: 14px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--superficie);
+}
+
+.admin-fila__titulo {
+  margin: 0;
+  font-weight: 700;
+}
+
+.admin-fila__resumen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-fila__resumen:hover .admin-fila__nombre {
+  color: var(--azul);
+}
+
+.admin-fila__texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-fila__nombre {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.admin-fila__detalle {
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+}
+
+.admin-fila__monto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-fila__monto small {
+  font-size: 0.6875rem;
+  color: var(--texto-tenue);
+}
+
+.admin-fila__icono {
+  flex: none;
+  color: var(--texto-tenue);
+}
+
+.admin-fila--inactiva .admin-fila__nombre,
+.admin-fila--inactiva .admin-fila__monto {
+  color: var(--texto-tenue);
+}
+
+/* ---------- Filtros ---------- */
+
+.admin-filtros {
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px 14px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.admin-filtros::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-filtro {
+  flex: none;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--borde);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.admin-filtro span {
+  margin-left: 4px;
+  color: var(--texto-tenue);
+}
+
+.admin-filtro--activo {
+  border-color: var(--noche);
+  background: var(--noche);
+  color: #fff;
+}
+
+.admin-filtro--activo span {
+  color: var(--texto-sobre-noche);
+}
+
+/* ---------- Productos ---------- */
+
+.admin-grupo__titulo {
+  margin: 20px 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+}
+
+.admin-producto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-producto--oculto {
+  opacity: 0.75;
+}
+
+.admin-producto__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-producto__nombre {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.admin-producto__cabecera .admin-etiqueta {
+  margin-left: 0;
+}
+
+.admin-producto__costo,
+.admin-editor__costo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--superficie);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-producto__costo strong,
+.admin-editor__costo strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.admin-producto__desglose {
+  margin: -2px 0 0;
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+}
+
+.admin-precios {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-precios th,
+.admin-precios td {
+  padding: 8px 4px;
+  border-top: 1px solid var(--linea);
+  text-align: right;
+  vertical-align: top;
+}
+
+.admin-precios thead th {
+  border-top: 0;
+  padding-top: 2px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texto-tenue);
+}
+
+.admin-precios th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.admin-precios tbody th {
+  font-weight: 600;
+}
+
+.admin-precios td:last-child,
+.admin-precios th:last-child {
+  padding-right: 0;
+}
+
+.admin-precios td small {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.admin-precios--perdida {
+  color: var(--admin-rojo);
+  font-weight: 700;
+}
+
+.admin-precios--ganancia {
+  color: var(--admin-verde);
+  font-weight: 600;
+}
+
+.admin-precios--sugerido {
+  color: var(--texto-suave);
+}
+
+.admin-producto > .admin-boton {
+  align-self: stretch;
+  margin-top: 4px;
+}
+
+/* ---------- Editor de producto ---------- */
+
+.admin-editor {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 2px solid var(--linea);
+}
+
+.admin-editor__titulo {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.admin-editor__todos {
+  align-self: flex-start;
+  font-size: 0.8125rem;
+}
+
+.admin-receta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-receta__linea {
+  display: grid;
+  grid-template-columns: 1fr auto 40px;
+  grid-template-areas:
+    'insumo insumo quitar'
+    'cantidad costo costo';
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.admin-receta__linea select {
+  grid-area: insumo;
+}
+
+.admin-receta__linea .admin-icono-boton {
+  grid-area: quitar;
+}
+
+.admin-receta__cantidad {
+  grid-area: cantidad;
+}
+
+.admin-receta__costo {
+  grid-area: costo;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 560px) {
+  .admin-receta__linea {
+    grid-template-columns: 1fr 150px 80px 40px;
+    grid-template-areas: 'insumo cantidad costo quitar';
+  }
+}
+
+.admin-precio-editable {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-precio-editable .admin-campo__prefijo {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-sugerido {
+  flex: none;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--amarillo-claro);
+  color: #5c4b00;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.admin-sugerido:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- Pedidos ---------- */
+
+.admin-pedido {
+  border-left: 4px solid var(--color-estado, var(--borde));
+}
+
+.admin-pedido--nuevo {
+  --color-estado: var(--magenta);
+}
+
+.admin-pedido--confirmado {
+  --color-estado: var(--azul-vivo);
+}
+
+.admin-pedido--en_produccion {
+  --color-estado: var(--amarillo);
+}
+
+.admin-pedido--entregado {
+  --color-estado: var(--verde-whatsapp);
+}
+
+.admin-pedido--cancelado {
+  --color-estado: var(--borde-foto);
+  opacity: 0.7;
+}
+
+.admin-pedido__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-pedido__numero,
+.admin-pedido__fecha {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+}
+
+.admin-pedido__cliente {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.admin-pedido__total {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-pedido__items {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+}
+
+.admin-pedido__items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-pedido__notas {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--superficie);
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+  white-space: pre-line;
+}
+
+.admin-pedido__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-pedido__estado {
+  flex: 1 1 160px;
+}
+
+.admin-pedido__estado select {
+  min-height: 40px !important;
+  padding-block: 6px !important;
+  font-weight: 600 !important;
+}
+
+.admin-pedido__telefono {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Registrar venta ---------- */
+
+.admin-venta__lineas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-venta__linea {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.admin-venta__producto {
+  display: flex;
+  gap: 6px;
+}
+
+.admin-venta__numeros {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}

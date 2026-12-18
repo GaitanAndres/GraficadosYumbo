@@ -12,6 +12,9 @@ const { unidades } = usePedido()
 
 onMounted(cargarCatalogo)
 
+// La administración tiene su propia pantalla: sin el menú del catálogo ni el carrito
+const esAdmin = computed(() => route.meta.admin === true)
+
 // Título de la pestaña del navegador según el módulo abierto
 watchEffect(() => {
   let titulo = route.meta.titulo
@@ -29,15 +32,19 @@ const espacioInferior = computed(() => route.name !== 'inicio' || unidades.value
 </script>
 
 <template>
-  <MenuModulos />
+  <RouterView v-if="esAdmin" />
 
-  <main class="catalogo" :class="{ 'catalogo--espacio-inferior': espacioInferior }">
-    <RouterView v-slot="{ Component, route: ruta }">
-      <Transition name="modulo" mode="out-in">
-        <component :is="Component" :key="ruta.path" />
-      </Transition>
-    </RouterView>
-  </main>
+  <template v-else>
+    <MenuModulos />
 
-  <PedidoFlotante v-if="categorias.length" />
+    <main class="catalogo" :class="{ 'catalogo--espacio-inferior': espacioInferior }">
+      <RouterView v-slot="{ Component, route: ruta }">
+        <Transition name="modulo" mode="out-in">
+          <component :is="Component" :key="ruta.path" />
+        </Transition>
+      </RouterView>
+    </main>
+
+    <PedidoFlotante v-if="categorias.length" />
+  </template>
 </template>

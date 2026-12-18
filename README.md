@@ -22,6 +22,20 @@ navegador aunque recargue), lo revisa en el panel *Ver mi pedido*, escribe su no
 envía: queda registrado en Supabase con un número y se abre WhatsApp con el pedido ya escrito.
 Desde 6 unidades del mismo producto se aplica el precio por mayor.
 
+**Administración:** panel para la dueña del negocio. Se entra tocando el **icono de la marca** (arriba a
+la izquierda del menú): se abre un formulario de correo y contraseña y, al entrar, lleva al panel. Si la
+sesión ya está abierta, el icono lleva directo. El nombre "Graficados Yumbo" junto al icono sigue llevando
+al Inicio. El código del panel solo se descarga al entrar. Desde el celular puede:
+
+- ver cuánto cuesta hacer cada producto (insumos + mano de obra + gastos fijos y desgaste de máquinas),
+- poner los tres precios de su plantilla (**persona conocida**, **cliente nuevo** y **por mayor**) con
+  un precio sugerido para cada uno y aviso cuando alguno queda por debajo del costo,
+- registrar insumos y proveedores, gastos del mes y maquinaria,
+- atender los pedidos de la página, registrar ventas hechas por WhatsApp, TikTok o en persona y ver
+  las ventas de cada mes y lo más vendido.
+
+Cómo darle acceso: ver la sección *Administración* del README del backend.
+
 Los productos y precios vienen del backend (carpeta `GraficadosYumbo-backend`), que los lee de Supabase.
 
 ## Arrancar
@@ -58,8 +72,8 @@ src/
 ├── composables/
 │   ├── useCatalogo.js          Catálogo compartido y lista de módulos (en orden)
 │   └── usePedido.js            El pedido que arma el cliente (carrito)
-├── controllers/                Comunicación con el backend y mensaje de WhatsApp
-├── views/                      Módulos que necesitan el catálogo (categoría y precios)
+├── controllers/                Comunicación con el backend, mensaje de WhatsApp y sesión de administración
+├── views/                      Módulos que necesitan el catálogo (categoría y precios) y AdminView
 └── components/
     ├── MenuModulos.vue         Menú fijo de arriba
     ├── PieModulo.vue           Botones Anterior / Siguiente
@@ -69,6 +83,7 @@ src/
     ├── TarjetaProducto.vue
     ├── ListaPrecios.vue        Tabla de precios y "Cómo hacer tu pedido"
     ├── PedidoFlotante.vue      Barra "Ver mi pedido", panel del pedido y botón de WhatsApp
+    ├── admin/                  Pantallas de la administración y sus estilos (admin.css)
     └── …                       Piezas pequeñas (iconos, ondas, infinito, foto)
 public/img/logo.png             Logo
 ```

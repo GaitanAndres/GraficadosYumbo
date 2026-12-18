@@ -1661,8 +1661,16 @@ img {
   margin-inline: auto;
 }
 
-/* La marca solo cabe en pantallas anchas; en el celular el logo está en el Inicio */
+/* Marca: en el celular solo el icono (abre el acceso a la administración);
+   el nombre aparece en pantallas anchas */
 .menu__marca {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-left: 6px;
+}
+
+.menu__marca-texto {
   display: none;
 }
 
@@ -1734,11 +1742,13 @@ img {
   }
 
   .menu__marca {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex: none;
+    gap: 4px;
     margin-right: 12px;
+    padding-left: 0;
+  }
+
+  .menu__marca-texto {
+    display: inline;
     color: var(--texto);
     font-size: 1rem;
     font-weight: 600;
@@ -1746,14 +1756,9 @@ img {
     white-space: nowrap;
   }
 
-  .menu__marca strong {
+  .menu__marca-texto strong {
     color: var(--azul-vivo);
     font-weight: 700;
-  }
-
-  .menu__marca-icono {
-    width: 32px;
-    height: 32px;
   }
 
   .menu__lista {
@@ -1785,6 +1790,173 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .modulo-enter-active,
   .modulo-leave-active {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Acceso a la administración: el icono de la marca en el menú
+   abre un pequeño formulario de correo y contraseña
+   ========================================================================== */
+
+.acceso {
+  position: relative;
+}
+
+.acceso__icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.acceso__icono svg {
+  width: 32px;
+  height: 32px;
+  transition: transform 0.15s ease;
+}
+
+.acceso__icono:hover svg {
+  transform: scale(1.06);
+}
+
+.acceso__icono:active svg {
+  transform: scale(0.94);
+}
+
+.acceso__icono:focus-visible {
+  outline: 2px solid var(--azul-vivo);
+  outline-offset: 1px;
+}
+
+.acceso__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: min(320px, calc(100vw - 16px));
+  padding: 12px 16px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(11 20 36 / 0.18), 0 0 0 1px var(--borde);
+}
+
+.acceso__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.acceso__titulo {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.acceso__cerrar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-tenue);
+  cursor: pointer;
+}
+
+.acceso__cerrar:hover {
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.acceso__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.acceso__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.acceso__campo input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--borde);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--texto);
+  font: inherit;
+  /* 16px evita que el iPhone haga zoom al escribir */
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.acceso__campo input:focus {
+  border-color: var(--azul-vivo);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(10 125 208 / 0.18);
+}
+
+.acceso__error {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--magenta-claro);
+  color: var(--magenta-oscuro);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.acceso__entrar {
+  min-height: 46px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--azul);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.acceso__entrar:hover {
+  filter: brightness(1.08);
+}
+
+.acceso__entrar:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.acceso-enter-active,
+.acceso-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.acceso-enter-from,
+.acceso-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acceso__icono svg,
+  .acceso-enter-active,
+  .acceso-leave-active {
     transition: none;
   }
 }

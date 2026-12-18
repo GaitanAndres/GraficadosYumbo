@@ -4,6 +4,7 @@
 import { ref, watch, nextTick } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useCatalogo } from '../composables/useCatalogo.js'
+import AccesoAdmin from './AccesoAdmin.vue'
 
 const route = useRoute()
 const { modulos } = useCatalogo()
@@ -31,20 +32,16 @@ watch(
 <template>
   <nav class="menu" aria-label="Secciones de la página">
     <div class="menu__interior">
-      <!-- "custom": el logo lleva al inicio pero no se marca como página actual (eso lo hace la pestaña Inicio) -->
-      <RouterLink v-slot="{ href, navigate }" to="/" custom>
-        <a :href="href" class="menu__marca" aria-label="Graficados Yumbo, ir al inicio" @click="navigate">
-          <svg class="menu__marca-icono" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-            <rect width="64" height="64" rx="14" fill="#0B1424" />
-            <g fill="none" stroke-linecap="round" stroke-width="7">
-              <path d="M10 22c8-7 16-8 24-4s14 4 20-1" stroke="#0A7DD0" />
-              <path d="M10 34c8-7 16-8 24-4s14 4 20-1" stroke="#DA0350" />
-              <path d="M10 46c8-7 16-8 24-4s14 4 20-1" stroke="#F8D000" />
-            </g>
-          </svg>
-          <span>Graficados <strong>Yumbo</strong></span>
-        </a>
-      </RouterLink>
+      <div class="menu__marca">
+        <!-- El icono de la marca abre el acceso a la administración -->
+        <AccesoAdmin />
+        <!-- "custom": el nombre lleva al inicio pero no se marca como página actual (eso lo hace la pestaña Inicio) -->
+        <RouterLink v-slot="{ href, navigate }" to="/" custom>
+          <a :href="href" class="menu__marca-texto" aria-label="Graficados Yumbo, ir al inicio" @click="navigate">
+            Graficados <strong>Yumbo</strong>
+          </a>
+        </RouterLink>
+      </div>
 
       <ul ref="lista" class="menu__lista">
         <li v-for="modulo in modulos" :key="modulo.id">
